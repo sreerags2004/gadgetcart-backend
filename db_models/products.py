@@ -1,0 +1,56 @@
+from bson import ObjectId
+from pydantic import BaseModel, Field
+from typing import Optional, List
+from db_models import product_collection  # Import the MongoDB collection
+from pymongo.errors import PyMongoError
+
+
+class ProductBase(BaseModel):
+    name: str
+    description: str
+    price: float
+    stock: int
+    image_path: str
+
+class ProductCreate(ProductBase):
+    pass
+
+class Product(ProductBase):
+    id: str
+    class Config:
+        orm_mode = True
+# Database methods
+async def add_product_to_db(product_data: ProductCreate) -> str:
+    product_dict = product_data.dict()
+    result = await product_collection.insert_one(product_dict)
+    return str(result.inserted_id)
+
+async def get_products_from_db() -> List[Product]:
+    try:
+        products = []
+        async for product in product_collection.find():
+            # If the document contains `_id`, it will be mapped to `id`
+            product["id"] = str(product.pop("_id"))
+            products.append(Product(**product))
+        return products
+    except PyMongoError as e:
+        print(f"Error fetching products: {e}")
+        return []
+
+async def get_product_by_id_from_db(product_id: str) -> Optional[Product]:
+    product = await product_collection.find_one({"_id": ObjectId(product_id)})
+    if product:
+        product["id"] = str(product.pop("_id"))
+        return Product(**product)
+    return None
+
+async def update_product_in_db(product_id: str, product_data: dict) -> int:
+    update_result = await product_collection.update_one(
+        {"_id": ObjectId(product_id)},
+        {"$set": product_data}
+    )
+    return update_result.matched_count
+
+async def delete_product_from_db(product_id: str) -> int:
+    delete_result = await product_collection.delete_one({"_id": ObjectId(product_id)})
+    return delete_result.deleted_count
