@@ -104,3 +104,4 @@ async def delete_product(product_id: str):
     if not deleted_count:
         raise HTTPException(status_code=404, detail="Product not found")
     return {"detail": "Product deleted successfully"}
+
