@@ -5,5 +5,6 @@ CLIENT_ID = "0oam12zw9o4Jhzy5C5d7"
 CLIENT_SECRET = "_CYmg9Ue9GWpi6c0dLehVpnWRd9WC0En0wDMp_y--f2KLiAnjQLRnsh6Gnpl2DGp"
 REDIRECT_URI = "http://localhost:8000/callback"
 
-
+STATIC_IMAGE_BASE_PATH = "G:/bca_project/images"
+BASE_IMAGE_URL = "http://localhost:8000/images/"
 GROUP_INFO_MAPPING = {"sellers": "00gmjqrspb1ylE1EO5d7", "buyers": "00gm1i3a9qY6yz7aX5d7"}

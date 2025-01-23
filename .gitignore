@@ -1,0 +1,10 @@
+# Ignore Python cache files
+*.pyc
+__pycache__/
+
+# Ignore IDE files (optional, if you're using PyCharm or VSCode)
+.idea/
+.vscode/
+
+# Ignore other untracked directories (optional, specific to your project)
+demo/

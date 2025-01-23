@@ -1,10 +1,12 @@
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from config import STATIC_IMAGE_BASE_PATH
 from app.routes import users, products , orders
 
 app = FastAPI()
-
+app.mount("/images", StaticFiles(directory=STATIC_IMAGE_BASE_PATH), name="images")
 # Add CORS middleware to allow requests from all origins
 app.add_middleware(
     CORSMiddleware,

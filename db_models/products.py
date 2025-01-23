@@ -1,8 +1,10 @@
+import os
 from bson import ObjectId
 from pydantic import BaseModel, Field
 from typing import Optional, List
 from db_models import product_collection  # Import the MongoDB collection
 from pymongo.errors import PyMongoError
+from  config import BASE_IMAGE_URL
 
 
 class ProductBase(BaseModel):
@@ -31,6 +33,7 @@ async def get_products_from_db() -> List[Product]:
         async for product in product_collection.find():
             # If the document contains `_id`, it will be mapped to `id`
             product["id"] = str(product.pop("_id"))
+            product["image_path"] = f"{BASE_IMAGE_URL}{os.path.basename(product['image_path'])}"
             products.append(Product(**product))
         return products
     except PyMongoError as e:
