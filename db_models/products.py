@@ -44,6 +44,7 @@ async def get_product_by_id_from_db(product_id: str) -> Optional[Product]:
     product = await product_collection.find_one({"_id": ObjectId(product_id)})
     if product:
         product["id"] = str(product.pop("_id"))
+        product["image_path"] = f"{BASE_IMAGE_URL}{os.path.basename(product['image_path'])}"
         return Product(**product)
     return None
 
