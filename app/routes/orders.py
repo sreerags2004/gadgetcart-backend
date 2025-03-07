@@ -1,36 +1,70 @@
-from fastapi import FastAPI
-from fastapi import APIRouter, HTTPException, Form, Depends
-from db_models.orders import OrderCreate, add_order_to_db
+from fastapi import FastAPI, APIRouter, HTTPException, Depends
+from pydantic import BaseModel
+from db_models.orders import (OrderCreate, add_order_to_db,
+                              get_orders_from_db, get_orders_by_seller_id_from_db,
+                              update_order_status)
 
 router = APIRouter()
+
+# Define the request model
+class OrderRequest(BaseModel):
+    name: str
+    address: str
+    lane: str
+    house_number: str
+    pincode: str
+    phone_number: str
+    product_id: str
 
 
 # Receive order route
 @router.post("/orders/")
-async def receive_order(
-        name: str = Form(...),
-        address: str = Form(...),
-        lane: str = Form(...),
-        house_number: str = Form(...),
-        pincode: str = Form(...),
-        phone_number: str = Form(...),
-        product_id: str = Form(...),
-):
+async def receive_order(order: OrderRequest):
     try:
         # Create an order data object
         order_data = OrderCreate(
-            name=name,
-            address=address,
-            lane=lane,
-            house_number=house_number,
-            pincode=pincode,
-            phone_number=phone_number,
-            product_id=product_id,
+            name=order.name,
+            address=order.address,
+            lane=order.lane,
+            house_number=order.house_number,
+            pincode=order.pincode,
+            phone_number=order.phone_number,
+            product_id=order.product_id,
         )
 
         # Add the order to the database
         order_id = await add_order_to_db(order_data)
         return {"detail": "Order placed successfully", "order_id": order_id}
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An error occurred: {e}")
+
+@router.put("/orders/{order_id}")
+async def update_order(order_id: str, status:str):
+    try:
+        # Add the order to the database
+        order_id = await update_order_status(order_id, status)
+        return {"detail": "Order placed successfully", "order_id": order_id}
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An error occurred: {e}")
+
+# Receive order route
+@router.get("/orders/")
+async def get_order_list():
+    try:
+        order_list = await get_orders_from_db()
+        return order_list
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An error occurred: {e}")
+
+
+@router.get("/sellerorders/{seller_id}")
+async def get_order_list(seller_id:str):
+    try:
+        orders_by_seller = await get_orders_by_seller_id_from_db(seller_id)
+        return orders_by_seller
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An error occurred: {e}")
