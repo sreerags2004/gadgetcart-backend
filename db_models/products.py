@@ -12,6 +12,7 @@ class ProductBase(BaseModel):
     description: str
     price: float
     stock: int
+    seller_id: str
     image_path: str
 
 class ProductCreate(ProductBase):
@@ -47,6 +48,11 @@ async def get_product_by_id_from_db(product_id: str) -> Optional[Product]:
         product["image_path"] = f"{BASE_IMAGE_URL}{os.path.basename(product['image_path'])}"
         return Product(**product)
     return None
+
+async def get_products_by_seller_id_from_db(seller_id: str) -> List[Product]:
+    products = await get_products_from_db()
+    products_by_seller_id = list(filter(lambda x : x.seller_id == seller_id, products))
+    return products_by_seller_id
 
 async def update_product_in_db(product_id: str, product_data: dict) -> int:
     update_result = await product_collection.update_one(

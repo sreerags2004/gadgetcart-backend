@@ -20,6 +20,7 @@ async def add_product(
         item_type: str = Form(...),
         price: float = Form(...),
         stock: int = Form(...),
+        seller_id: str = Form(...),
         image: UploadFile = File(...),
 ):
     # Save the uploaded image file
@@ -33,6 +34,7 @@ async def add_product(
         item_type=item_type,
         price=price,
         stock=stock,
+        seller_id=seller_id,
         image_path=file_path
     )
     product_id = await add_product_to_db(product_data)
