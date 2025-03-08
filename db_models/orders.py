@@ -76,6 +76,7 @@ async def get_orders_by_seller_id_from_db(seller_id: str) -> List:
             seller_orders.append(order_details)  # Append each order to the list
     return seller_orders
 
+
 async def get_orders_by_user_id_from_db(user_id: str) -> List:
     user_orders = []
     async for order in order_collection.find({"user_id": user_id}):
