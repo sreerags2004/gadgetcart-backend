@@ -2,17 +2,15 @@ from fastapi import FastAPI, APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from db_models.orders import (OrderCreate, add_order_to_db,
                               get_orders_from_db, get_orders_by_seller_id_from_db,
-                              update_order_status)
+                              update_order_status, get_orders_by_user_id_from_db)
 
 router = APIRouter()
 
 # Define the request model
 class OrderRequest(BaseModel):
-    name: str
+    user_id: str
+    user: str
     address: str
-    lane: str
-    house_number: str
-    pincode: str
     phone_number: str
     product_id: str
 
@@ -23,13 +21,11 @@ async def receive_order(order: OrderRequest):
     try:
         # Create an order data object
         order_data = OrderCreate(
-            name=order.name,
+            user_id=order.user_id,
+            user=order.user,
             address=order.address,
-            lane=order.lane,
-            house_number=order.house_number,
-            pincode=order.pincode,
             phone_number=order.phone_number,
-            product_id=order.product_id,
+            product_id=order.product_id
         )
 
         # Add the order to the database
@@ -61,10 +57,20 @@ async def get_order_list():
 
 
 @router.get("/sellerorders/{seller_id}")
-async def get_order_list(seller_id:str):
+async def get_seller_order_list(seller_id:str):
     try:
         orders_by_seller = await get_orders_by_seller_id_from_db(seller_id)
         return orders_by_seller
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"An error occurred: {e}")
+
+
+@router.get("/userorders/{user_id}")
+async def get_user_order_list(user_id:str):
+    try:
+        orders_by_user = await get_orders_by_user_id_from_db(user_id)
+        return orders_by_user
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An error occurred: {e}")
