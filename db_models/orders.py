@@ -6,17 +6,12 @@ from pymongo.errors import PyMongoError
 from fastapi import HTTPException
 
 class OrderBase(BaseModel):
-    name: str
+    user_id: str
+    user: str
     address: str
-    lane: str
-    house_number: str
-    pincode: str
     phone_number: str
     product_id: str
     status: str = 'IN-PROGRESS'
-
-class OrderDetails(OrderBase):
-    product_name: str
 
 class OrderCreate(OrderBase):
     pass
@@ -25,6 +20,9 @@ class Order(OrderBase):
     id: str
     class Config:
         orm_mode = True
+
+class OrderDetails(Order):
+    product_name: str
 
 # Database methods
 async def add_order_to_db(order_data: OrderCreate) -> str:
@@ -73,10 +71,20 @@ async def get_orders_by_seller_id_from_db(seller_id: str) -> List:
     async for product in product_collection.find({"seller_id": seller_id}):
         # Fetch orders for each product
         async for order in order_collection.find({"product_id": str(product["_id"])}):
-            order["product_name"] = product["name"]
+            order["product_name"], order["id"] = product["name"], str(order.pop("_id"))
             order_details = OrderDetails(**order)
             seller_orders.append(order_details)  # Append each order to the list
     return seller_orders
+
+
+async def get_orders_by_user_id_from_db(user_id: str) -> List:
+    user_orders = []
+    async for order in order_collection.find({"user_id": user_id}):
+        product = await product_collection.find_one({"_id": ObjectId(order["product_id"])})
+        order["product_name"], order["id"] = product["name"], str(order.pop("_id"))
+        order_details = OrderDetails(**order)
+        user_orders.append(order_details)  # Append each order to the list
+    return user_orders
 
 
 async def delete_order_from_db(order_id: str) -> int:
