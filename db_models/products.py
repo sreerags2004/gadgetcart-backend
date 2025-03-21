@@ -11,7 +11,7 @@ class ProductBase(BaseModel):
     name: str
     description: str
     price: float
-    stock: int
+    stock: str
     seller_id: str
     image_path: str
 

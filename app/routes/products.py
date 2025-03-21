@@ -19,7 +19,7 @@ async def add_product(
         description: str = Form(...),
         item_type: str = Form(...),
         price: float = Form(...),
-        stock: int = Form(...),
+        stock: str = Form(...),
         seller_id: str = Form(...),
         image: UploadFile = File(...),
 ):
@@ -63,7 +63,7 @@ async def update_product(
         item: Optional[str] = Form(None),
         description: Optional[str] = Form(None),
         price: Optional[float] = Form(None),
-        stock: Optional[int] = Form(None),
+        stock: Optional[str] = Form(None),
         image: Optional[UploadFile] = File(None),
 ):
     # Initialize the fields that will be updated
