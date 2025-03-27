@@ -8,3 +8,4 @@ db = client["gadgetcart"]  # Database name
 # Initialize MongoDB collections here, so they are available when models are imported
 product_collection = db["products"]  # Example collection for products
 order_collection = db["orders"]
+address_collection = db["addresses"]
