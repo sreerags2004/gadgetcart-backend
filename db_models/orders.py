@@ -107,4 +107,3 @@ async def get_orders_by_user_id_from_db(user_id: str) -> List:
 async def delete_order_from_db(order_id: str) -> int:
     delete_result = await order_collection.delete_one({"_id": ObjectId(order_id)})
     return delete_result.deleted_count
-
