@@ -1,7 +1,7 @@
 import os
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Depends
 from db_models.products import  ProductCreate,Product,add_product_to_db, get_products_from_db, \
-                                get_product_by_id_from_db,update_product_in_db,delete_product_from_db
+                                get_product_by_id_from_db,get_products_by_seller_id_from_db,update_product_in_db,delete_product_from_db
 
 from typing import List, Optional
 import uuid
@@ -107,3 +107,64 @@ async def delete_product(product_id: str):
         raise HTTPException(status_code=404, detail="Product not found")
     return {"detail": "Product deleted successfully"}
 
+
+
+
+@router.get("/sellerproducts/{seller_id}", response_model=List[Product])
+async def get_seller_products(seller_id: str):
+    products = await get_products_by_seller_id_from_db(seller_id)
+    if not products:
+        raise HTTPException(status_code=404, detail="No products found for this seller.")
+    return products
+
+
+
+
+# ✏️ Update a product (Seller can update their own products)
+@router.put("/products/{product_id}")
+async def update_product(
+        product_id: str,
+        name: Optional[str] = Form(None),
+        item_type: Optional[str] = Form(None),
+        description: Optional[str] = Form(None),
+        price: Optional[float] = Form(None),
+        stock: Optional[str] = Form(None),
+        image: Optional[UploadFile] = File(None),
+):
+    updated_fields = {}
+
+    if name:
+        updated_fields["name"] = name
+    if item_type:
+        updated_fields["item_type"] = item_type
+    if description:
+        updated_fields["description"] = description
+    if price:
+        updated_fields["price"] = price
+    if stock:
+        updated_fields["stock"] = stock
+    if image:
+        file_path = os.path.join(UPLOAD_DIRECTORY, f"{uuid.uuid4()}{os.path.splitext(image.filename)[-1]}")
+        with open(file_path, "wb") as f:
+            f.write(await image.read())
+        updated_fields["image_path"] = file_path
+
+    if not updated_fields:
+        raise HTTPException(status_code=400, detail="No fields provided for update.")
+
+    updated = await update_product_in_db(product_id, updated_fields)
+    if not updated:
+        raise HTTPException(status_code=404, detail="Product not found")
+
+    return {**updated_fields, "id": product_id}
+
+
+
+
+
+@router.delete("/products/{product_id}")
+async def delete_product(product_id: str):
+    deleted_count = await delete_product_from_db(product_id)
+    if not deleted_count:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return {"detail": "Product deleted successfully"}

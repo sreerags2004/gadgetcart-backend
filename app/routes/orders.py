@@ -1,22 +1,17 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends
-from pydantic import BaseModel
-from db_models.orders import (OrderCreate, add_order_to_db,
+import stripe
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import RedirectResponse
+from db_models.orders import (OrderCreate, OrderRequest, add_order_to_db,
                               get_orders_from_db, get_orders_by_seller_id_from_db,
                               update_order_status, get_orders_by_user_id_from_db)
 
-router = APIRouter()
+from config import STRIPE_SECRET_KEY
 
-# Define the request model
-class OrderRequest(BaseModel):
-    user_id: str
-    user: str
-    address: str
-    phone_number: str
-    product_id: str
+router = APIRouter()
 
 
 # Receive order route
-@router.post("/orders/")
+@router.post("/orders/", deprecated=True)
 async def receive_order(order: OrderRequest):
     try:
         # Create an order data object
@@ -74,3 +69,61 @@ async def get_user_order_list(user_id:str):
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An error occurred: {e}")
+
+
+@router.post("/orders/payment/")
+async def create_payment_session(order: OrderRequest):
+    try:
+        stripe.api_key = STRIPE_SECRET_KEY
+        checkout_session = stripe.checkout.Session.create(
+            payment_method_types=["card"],
+            line_items=[{
+                "price_data": {
+                    "currency": "inr",
+                    "product_data": {"name": "Order Payment"},
+                    "unit_amount": order.amount,
+                },
+                "quantity": 1,
+            }],
+            mode="payment",
+            success_url=f"http://localhost:8080/payment-success?session_id={{CHECKOUT_SESSION_ID}}",
+            cancel_url="http://localhost:8080/payment-failed",
+            metadata={  # ✅ Add metadata here
+                "user_id": order.user_id,
+                "user": order.user,
+                "address": order.address,
+                "phone_number": order.phone_number,
+                "product_id": order.product_id
+            }
+        )
+        return {"checkout_url": checkout_session.url, "session_id": checkout_session.id}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/orders/confirm/")
+async def confirm_payment(request: Request):
+    try:
+        stripe.api_key = STRIPE_SECRET_KEY
+        data = await request.json()
+        session_id = data.get("session_id")
+
+        # Retrieve session details from Stripe
+        session = stripe.checkout.Session.retrieve(session_id)
+
+        if session.payment_status == "paid":
+            # Add order to DB (modify based on your actual order structure)
+            order_data = OrderCreate(
+                user_id=session["metadata"]["user_id"],
+                user=session["metadata"]["user"],
+                address=session["metadata"]["address"],
+                phone_number=session["metadata"]["phone_number"],
+                product_id=session["metadata"]["product_id"],
+            )
+            await add_order_to_db(order_data)
+            return {"message": "Order confirmed"}
+
+        return {"message": "Payment not completed yet"}
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

@@ -24,6 +24,23 @@ class Order(OrderBase):
 class OrderDetails(Order):
     product_name: str
 
+
+# Define the request model
+# class OrderRequest(BaseModel):
+#     user_id: str
+#     user: str
+#     address: str
+#     phone_number: str
+#     product_id: str
+
+class OrderRequest(BaseModel):
+    user_id: str
+    user: str
+    address: str
+    phone_number: str
+    product_id: str
+    amount: int
+
 # Database methods
 async def add_order_to_db(order_data: OrderCreate) -> str:
     order_dict = order_data.dict()
