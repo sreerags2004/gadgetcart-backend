@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from config import STATIC_IMAGE_BASE_PATH
-from app.routes import users, products , orders
+from app.routes import users, products , orders , user_address
 
 app = FastAPI()
 app.mount("/images", StaticFiles(directory=STATIC_IMAGE_BASE_PATH), name="images")
@@ -20,6 +20,7 @@ app.add_middleware(
 app.include_router(users.router)
 app.include_router(products.router)
 app.include_router(orders.router)
+app.include_router(user_address.router)
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000)

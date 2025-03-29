@@ -24,6 +24,23 @@ class Order(OrderBase):
 class OrderDetails(Order):
     product_name: str
 
+
+# Define the request model
+# class OrderRequest(BaseModel):
+#     user_id: str
+#     user: str
+#     address: str
+#     phone_number: str
+#     product_id: str
+
+class OrderRequest(BaseModel):
+    user_id: str
+    user: str
+    address: str
+    phone_number: str
+    product_id: str
+    amount: int
+
 # Database methods
 async def add_order_to_db(order_data: OrderCreate) -> str:
     order_dict = order_data.dict()
@@ -90,4 +107,3 @@ async def get_orders_by_user_id_from_db(user_id: str) -> List:
 async def delete_order_from_db(order_id: str) -> int:
     delete_result = await order_collection.delete_one({"_id": ObjectId(order_id)})
     return delete_result.deleted_count
-

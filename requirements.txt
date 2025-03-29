@@ -6,3 +6,4 @@ pymongo
 motor
 pyjwt
 python-multipart
+stripe==11.6.0
