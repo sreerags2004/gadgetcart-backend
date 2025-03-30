@@ -6,8 +6,11 @@ CLIENT_SECRET = "_CYmg9Ue9GWpi6c0dLehVpnWRd9WC0En0wDMp_y--f2KLiAnjQLRnsh6Gnpl2DG
 REDIRECT_URI = "http://localhost:8000/callback"
 
 STATIC_IMAGE_BASE_PATH = "G:/bca_project/images"
+SIDEBAR_IMAGES_PATH = r"G:/bca_project/gadgetcart-frontend/public/images"
+
 BASE_IMAGE_URL = "http://localhost:8000/images/"
 GROUP_INFO_MAPPING = {"sellers": "00gmjqrspb1ylE1EO5d7", "buyers": "00gm1i3a9qY6yz7aX5d7"}
+
 
 
 
