@@ -1,7 +1,8 @@
 import os
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Depends
-from db_models.products import  ProductCreate,Product,add_product_to_db, get_products_from_db, \
-                                get_product_by_id_from_db,get_products_by_seller_id_from_db,update_product_in_db,delete_product_from_db
+from db_models.products import ProductCreate, Product, add_product_to_db, get_products_from_db, \
+    get_product_by_id_from_db, get_products_by_seller_id_from_db, update_product_in_db, delete_product_from_db, \
+    ProductDetails
 
 from typing import List, Optional
 import uuid
@@ -48,7 +49,7 @@ async def list_products():
 
 
 # Get product by ID
-@router.get("/products/{product_id}", response_model=Product)
+@router.get("/products/{product_id}", response_model=ProductDetails)
 async def get_product(product_id: str):
     product = await get_product_by_id_from_db(product_id)
     if not product:

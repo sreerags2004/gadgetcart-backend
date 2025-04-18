@@ -9,3 +9,5 @@ db = client["gadgetcart"]  # Database name
 product_collection = db["products"]  # Example collection for products
 order_collection = db["orders"]
 address_collection = db["addresses"]
+review_collection = db["reviews"]
+
