@@ -19,11 +19,34 @@ class Review(ReviewCreate):
     class Config:
         orm_mode = True
 
-# Database methods
+
 async def add_review_to_db(review_data: ReviewCreate) -> str:
     review_dict = review_data.dict()
-    result = await review_collection.insert_one(review_dict)
-    return str(result.inserted_id)
+
+    # Check if a review already exists with the same user_id and product_id
+    filter_query = {"user_id": review_data.user_id, "product_id": review_data.product_id}
+
+    # If a review exists, we update it, otherwise, we insert a new one.
+    update_result = await review_collection.update_one(
+        filter_query,
+        {"$set": review_dict},
+        upsert=True  # If no match found, insert a new document
+    )
+
+    # If an update happens, we return the existing review's ID
+    if update_result.upserted_id:
+        return str(update_result.upserted_id)  # Inserted a new review
+    else:
+        # If no new document was inserted, return the updated review's ID
+        existing_review = await review_collection.find_one(filter_query)
+        return str(existing_review["_id"])  # Updated an existing review
+
+
+# Database methods
+async def review_available(user_id: str, product_id: str) -> bool:
+    result = await review_collection.find_one({"user_id": user_id, "product_id": product_id})
+    return result is not None
+
 
 async def get_reviews_from_db() -> List[Review]:
     try:
