@@ -12,6 +12,7 @@ from db_models.reviews import Review
 class ProductBase(BaseModel):
     name: str
     description: str
+    category: str
     price: float
     stock: str
     seller_id: str
@@ -22,7 +23,7 @@ class ProductCreate(ProductBase):
 
 class Product(ProductBase):
     id: str
-    avg_rating: float
+    avg_rating: float = Field(default=0.0)
 
 class ProductDetails(Product):
     reviews: List[Review]
