@@ -67,19 +67,6 @@ def create_user_and_assign_to_group(user_data: UserCreate):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-# TODO: This is not using
-@router.post("/logout")
-def logout_user(response: Response):
-    try:
-        # Clear cookies
-        response = RedirectResponse(url="http://localhost:8080/login")
-        response.delete_cookie("access_token")
-        response.delete_cookie("id_token")
-        return response
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Failed to log out: {str(e)}")
-
-
 @router.get("/users/{user_id}")
 async def get_user_details(user_id: str):
     """

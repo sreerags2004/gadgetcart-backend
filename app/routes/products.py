@@ -1,7 +1,10 @@
 import os
-from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Depends
-from db_models.products import  ProductCreate,Product,add_product_to_db, get_products_from_db, \
-                                get_product_by_id_from_db,get_products_by_seller_id_from_db,update_product_in_db,delete_product_from_db
+from fastapi import APIRouter, HTTPException, UploadFile, File, Form, status
+from db_models.products import ProductCreate, Product, add_product_to_db, get_products_from_db, \
+    get_product_by_id_from_db, get_products_by_seller_id_from_db, update_product_in_db, delete_product_from_db, \
+    ProductDetails
+
+from pymongo.errors import DuplicateKeyError
 
 from typing import List, Optional
 import uuid
@@ -17,28 +20,35 @@ os.makedirs(UPLOAD_DIRECTORY, exist_ok=True)
 async def add_product(
         name: str = Form(...),
         description: str = Form(...),
-        item_type: str = Form(...),
+        category: str = Form(...),
         price: float = Form(...),
         stock: str = Form(...),
         seller_id: str = Form(...),
         image: UploadFile = File(...),
 ):
-    # Save the uploaded image file
-    file_path = os.path.join(UPLOAD_DIRECTORY, f"{str(uuid.uuid4())}{os.path.splitext(image.filename)[-1]}")
-    with open(file_path, "wb") as f:
-        f.write(await image.read())
+    try:
+        # Save the uploaded image file
+        file_path = os.path.join(UPLOAD_DIRECTORY, f"{str(uuid.uuid4())}{os.path.splitext(image.filename)[-1]}")
+        with open(file_path, "wb") as f:
+            f.write(await image.read())
 
-    product_data = ProductCreate(
-        name=name,
-        description=description,
-        item_type=item_type,
-        price=price,
-        stock=stock,
-        seller_id=seller_id,
-        image_path=file_path
-    )
-    product_id = await add_product_to_db(product_data)
-    return {**product_data.dict(), "id": product_id}
+        product_data = ProductCreate(
+            name=name,
+            description=description,
+            category=category,
+            price=price,
+            stock=stock,
+            seller_id=seller_id,
+            image_path=file_path
+        )
+        product_id = await add_product_to_db(product_data)
+        return {**product_data.dict(), "id": product_id}
+
+    except DuplicateKeyError as er:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Product name : {name} already exists. Add model name or give another name"
+        )
 
 
 # Get all products
@@ -48,7 +58,7 @@ async def list_products():
 
 
 # Get product by ID
-@router.get("/products/{product_id}", response_model=Product)
+@router.get("/products/{product_id}", response_model=ProductDetails)
 async def get_product(product_id: str):
     product = await get_product_by_id_from_db(product_id)
     if not product:
@@ -60,7 +70,7 @@ async def get_product(product_id: str):
 async def update_product(
         product_id: str,
         name: Optional[str] = Form(None),
-        item: Optional[str] = Form(None),
+        category: Optional[str] = Form(None),
         description: Optional[str] = Form(None),
         price: Optional[float] = Form(None),
         stock: Optional[str] = Form(None),
@@ -76,8 +86,8 @@ async def update_product(
         updated_fields["description"] = description
     if price:
         updated_fields["price"] = price
-    if item:
-        updated_fields["item_type"]=item
+    if category:
+        updated_fields["category"]=category
     if stock:
         updated_fields["stock"] = stock
     if image:
@@ -125,7 +135,7 @@ async def get_seller_products(seller_id: str):
 async def update_product(
         product_id: str,
         name: Optional[str] = Form(None),
-        item_type: Optional[str] = Form(None),
+        category: Optional[str] = Form(None),
         description: Optional[str] = Form(None),
         price: Optional[float] = Form(None),
         stock: Optional[str] = Form(None),
@@ -135,8 +145,8 @@ async def update_product(
 
     if name:
         updated_fields["name"] = name
-    if item_type:
-        updated_fields["item_type"] = item_type
+    if category:
+        updated_fields["category"] = category
     if description:
         updated_fields["description"] = description
     if price:

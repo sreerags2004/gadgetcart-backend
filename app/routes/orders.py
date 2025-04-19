@@ -1,6 +1,5 @@
 import stripe
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import RedirectResponse
 from db_models.orders import (OrderCreate, OrderRequest, add_order_to_db,
                               get_orders_from_db, get_orders_by_seller_id_from_db,
                               update_order_status, get_orders_by_user_id_from_db)
