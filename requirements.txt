@@ -7,3 +7,4 @@ motor
 pyjwt
 python-multipart
 stripe==11.6.0
+elasticsearch==9.0.0

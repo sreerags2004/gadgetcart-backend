@@ -17,3 +17,6 @@ GROUP_INFO_MAPPING = {"sellers": "00gmjqrspb1ylE1EO5d7", "buyers": "00gm1i3a9qY6
 
 STRIPE_SECRET_KEY = "sk_test_51R7svXRYeWmS2BApgWDkhRmEoJPFRFvZ7HrVbIREkZ1nzpt8WusZP2RrXwBNHK8QSORRkW1o1Ip7M8DS7zGneUa200JeZVEDQy"  # Use Stripe Test Secret Key
 STRIPE_PUBLISHABLE_KEY = "pk_test_51R7svXRYeWmS2BAp8r6PMOVVogkOyEyiqC2UnsKgofHOpq07AaYiujtks2wTQmmOOC0YowZweIDTXTt2yIigHxel00FFvGlPih"  # Use Stripe Test Publishable Key
+
+# Elastic Search
+INDEX_NAME = "products"

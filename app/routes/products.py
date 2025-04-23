@@ -3,7 +3,8 @@ from fastapi import APIRouter, HTTPException, UploadFile, File, Form, status
 from db_models.products import ProductCreate, Product, add_product_to_db, get_products_from_db, \
     get_product_by_id_from_db, get_products_by_seller_id_from_db, update_product_in_db, delete_product_from_db, \
     ProductDetails
-
+from utils.es_sync import es_sync
+#from search import search_products
 from pymongo.errors import DuplicateKeyError
 
 from typing import List, Optional
@@ -16,7 +17,9 @@ os.makedirs(UPLOAD_DIRECTORY, exist_ok=True)
 
 
 # Add product route
+
 @router.post("/products/", response_model=Product)
+#@es_sync("index")
 async def add_product(
         name: str = Form(...),
         description: str = Form(...),
@@ -66,60 +69,6 @@ async def get_product(product_id: str):
     return product
 
 
-@router.put("/products/{product_id}")
-async def update_product(
-        product_id: str,
-        name: Optional[str] = Form(None),
-        category: Optional[str] = Form(None),
-        description: Optional[str] = Form(None),
-        price: Optional[float] = Form(None),
-        stock: Optional[str] = Form(None),
-        image: Optional[UploadFile] = File(None),
-):
-    # Initialize the fields that will be updated
-    updated_fields = {}
-
-    # Check if each field is provided and add to the update dictionary
-    if name:
-        updated_fields["name"] = name
-    if description:
-        updated_fields["description"] = description
-    if price:
-        updated_fields["price"] = price
-    if category:
-        updated_fields["category"]=category
-    if stock:
-        updated_fields["stock"] = stock
-    if image:
-        file_path = os.path.join(UPLOAD_DIRECTORY, image.filename)
-        with open(file_path, "wb") as f:
-            f.write(await image.read())
-        updated_fields["image_path"] = file_path
-
-    if not updated_fields:
-        raise HTTPException(status_code=400, detail="No fields provided for update.")
-
-    # Perform the update in the database
-    updated = await update_product_in_db(product_id, updated_fields)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Product not found")
-
-    # Return the updated product data along with the ID
-    return {**updated_fields, "id": product_id}
-
-
-
-# Delete product
-@router.delete("/products/{product_id}")
-async def delete_product(product_id: str):
-    deleted_count = await delete_product_from_db(product_id)
-    if not deleted_count:
-        raise HTTPException(status_code=404, detail="Product not found")
-    return {"detail": "Product deleted successfully"}
-
-
-
-
 @router.get("/sellerproducts/{seller_id}", response_model=List[Product])
 async def get_seller_products(seller_id: str):
     products = await get_products_by_seller_id_from_db(seller_id)
@@ -132,6 +81,7 @@ async def get_seller_products(seller_id: str):
 
 # ✏️ Update a product (Seller can update their own products)
 @router.put("/products/{product_id}")
+#@es_sync("update")
 async def update_product(
         product_id: str,
         name: Optional[str] = Form(None),
@@ -173,8 +123,16 @@ async def update_product(
 
 
 @router.delete("/products/{product_id}")
+#@es_sync("delete")
 async def delete_product(product_id: str):
     deleted_count = await delete_product_from_db(product_id)
     if not deleted_count:
         raise HTTPException(status_code=404, detail="Product not found")
     return {"detail": "Product deleted successfully"}
+
+
+
+
+''''@router.get("/searchresult/", response_model=List[Product])
+async def search_result(q:str):
+    return await search_products(q)'''
