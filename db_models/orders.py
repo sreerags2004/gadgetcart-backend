@@ -23,7 +23,7 @@ class Order(OrderBase):
 
 class OrderDetails(Order):
     product_name: str
-
+    seller_contact: str
 
 # Define the request model
 # class OrderRequest(BaseModel):
@@ -88,7 +88,8 @@ async def get_orders_by_seller_id_from_db(seller_id: str) -> List:
     async for product in product_collection.find({"seller_id": seller_id}):
         # Fetch orders for each product
         async for order in order_collection.find({"product_id": str(product["_id"])}):
-            order["product_name"], order["id"] = product["name"], str(order.pop("_id"))
+            order["product_name"], order["id"], order["seller_contact"] = (product["name"], str(order.pop("_id")),
+                                                                           product["seller_id"])
             order_details = OrderDetails(**order)
             seller_orders.append(order_details)  # Append each order to the list
     return seller_orders
@@ -98,7 +99,8 @@ async def get_orders_by_user_id_from_db(user_id: str) -> List:
     user_orders = []
     async for order in order_collection.find({"user_id": user_id}):
         product = await product_collection.find_one({"_id": ObjectId(order["product_id"])})
-        order["product_name"], order["id"] = product["name"], str(order.pop("_id"))
+        order["product_name"], order["id"], order["seller_contact"] = (product["name"], str(order.pop("_id")),
+                                                                       product["seller_id"])
         order_details = OrderDetails(**order)
         user_orders.append(order_details)  # Append each order to the list
     return user_orders

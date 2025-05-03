@@ -1,7 +1,7 @@
 import os
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form, status
 from db_models.products import ProductCreate, Product, add_product_to_db, get_products_from_db, \
-    get_product_by_id_from_db, get_products_by_seller_id_from_db, update_product_in_db, delete_product_from_db, \
+    get_product_by_id_from_db, get_products_by_seller_id_from_db,get_products_by_category_from_db, update_product_in_db, delete_product_from_db, \
     ProductDetails
 from utils.es_sync import es_sync
 #from search import search_products
@@ -67,6 +67,13 @@ async def get_product(product_id: str):
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
     return product
+
+@router.get("/products_category/{category}", response_model=List[Product])
+async def get_category(category):
+    product_category = await get_products_by_category_from_db(category)
+    if not product_category:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product_category
 
 
 @router.get("/sellerproducts/{seller_id}", response_model=List[Product])
