@@ -67,6 +67,20 @@ async def get_product_by_id_from_db(product_id: str) -> Optional[Product]:
         return ProductDetails(**product)
     return None
 
+async def get_products_by_category_from_db(category : str):
+    try:
+        products_category = []
+        async for product in product_collection.find({"category": category}):
+            # If the document contains `_id`, it will be mapped to `id`
+            product["id"] = str(product.pop("_id"))
+            product["image_path"] = f"{BASE_IMAGE_URL}{os.path.basename(product['image_path'])}"
+            product["avg_rating"] = await get_average_rating(product["id"])
+            products_category.append(Product(**product))
+        return products_category
+    except PyMongoError as e:
+        print(f"Error fetching products: {e}")
+        return []
+
 async def get_products_by_seller_id_from_db(seller_id: str) -> List[Product]:
     products = await get_products_from_db()
     products_by_seller_id = list(filter(lambda x : x.seller_id == seller_id, products))

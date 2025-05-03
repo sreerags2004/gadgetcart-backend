@@ -8,3 +8,4 @@ __pycache__/
 
 # Ignore other untracked directories (optional, specific to your project)
 demo/
+config.py
